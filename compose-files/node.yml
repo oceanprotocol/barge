@@ -47,3 +47,7 @@ services:
     - ${OCEAN_ARTIFACTS_FOLDER}:/ocean-contracts/artifacts/
     - /var/run/docker.sock:/var/run/docker.sock
     - ${NODE_PERSISTENT_STORAGE_FOLDER}:/persistent-storage
+    - type: image
+        source: ghcr.io/oceanprotocol/ocean-node-templates:main
+        target: /templates
+        read_only: true
