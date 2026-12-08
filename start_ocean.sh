@@ -205,13 +205,17 @@ while :; do
             COMPOSE_FILES+=" -f ${COMPOSE_DIR}/registry.yml"
             printf $COLOR_Y'Starting with Registry...\n\n'$COLOR_RESET
             ;;
-        --with-typesense)
-	        COMPOSE_FILES+=" -f ${COMPOSE_DIR}/typesense.yml"
-            printf $COLOR_Y'Starting with Typesense...\n\n'$COLOR_RESET
-            ;;
         --with-dashboard)
 	        COMPOSE_FILES+=" -f ${COMPOSE_DIR}/dashboard.yml"
             printf $COLOR_Y'Starting with Docker DashBoard...\n\n'$COLOR_RESET
+            ;;
+        --with-postgres)
+            COMPOSE_FILES+=" -f ${COMPOSE_DIR}/postgres.yml"
+            export DB_TYPE="postgresql"
+            export DB_URL="postgres://172.15.0.30:5432/${POSTGRES_DB:-ocean}"
+            export DB_USERNAME="postgres"
+            export DB_PASSWORD="changeme"
+            printf $COLOR_Y'Starting with PostgreSQL (node DB_TYPE=postgresql)...\n\n'$COLOR_RESET
             ;;
         --no-ipfs)
             COMPOSE_FILES="${COMPOSE_FILES/ -f ${COMPOSE_DIR}\/ipfs.yml/}"

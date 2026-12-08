@@ -1,0 +1,22 @@
+version: '3'
+services:
+  postgres:
+    image: postgres:${POSTGRES_VERSION:-16}
+    ports:
+      - 5432:5432
+    networks:
+      ocean_backend:
+        ipv4_address: 172.15.0.30
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_DB: ${POSTGRES_DB:-ocean}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-postgres} -d ${POSTGRES_DB:-ocean}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  postgres-data:
