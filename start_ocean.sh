@@ -165,6 +165,23 @@ function clean_local_contracts {
     rm -f "${OCEAN_ARTIFACTS_FOLDER}/*.json"
 }
 
+# Install the rclone managed Docker volume plugin on the host daemon so S3-backed
+# volumes (e.g. the Ceph RGW started by storage.yml) can be mounted into containers.
+# It is a v2 managed plugin, not a compose service, so it is installed here rather
+# than via a compose-file. Idempotent: skipped/enabled if already present.
+function install_rclone_plugin {
+    sudo mkdir -p /var/lib/docker-plugins/rclone/config \
+                  /var/lib/docker-plugins/rclone/cache
+    if docker plugin inspect rclone >/dev/null 2>&1; then
+        printf $COLOR_Y'rclone volume plugin already installed; enabling...\n\n'$COLOR_RESET
+        docker plugin enable rclone 2>/dev/null || true
+    else
+        printf $COLOR_Y'Installing rclone Docker volume plugin (alias: rclone)...\n\n'$COLOR_RESET
+        docker plugin install rclone/docker-volume-rclone:amd64 \
+            --alias rclone --grant-all-permissions args="-v --allow-other"
+    fi
+}
+
 check_if_owned_by_root
 show_banner
 
@@ -178,6 +195,7 @@ COMPOSE_FILES+=" -f ${COMPOSE_DIR}/node.yml"
 COMPOSE_FILES+=" -f ${COMPOSE_DIR}/storage.yml"
 
 DOCKER_COMPOSE_EXTRA_OPTS="${DOCKER_COMPOSE_EXTRA_OPTS:-}"
+WITH_RCLONE="false"
 
 while :; do
     case $1 in
@@ -212,6 +230,10 @@ while :; do
         --with-dashboard)
 	        COMPOSE_FILES+=" -f ${COMPOSE_DIR}/dashboard.yml"
             printf $COLOR_Y'Starting with Docker DashBoard...\n\n'$COLOR_RESET
+            ;;
+        --with-rclone)
+            WITH_RCLONE="true"
+            printf $COLOR_Y'Starting with rclone volume plugin (S3-backed Docker volumes)...\n\n'$COLOR_RESET
             ;;
         --no-ipfs)
             COMPOSE_FILES="${COMPOSE_FILES/ -f ${COMPOSE_DIR}\/ipfs.yml/}"
@@ -248,6 +270,7 @@ while :; do
             ;;
         *)
             [ ${CHECK_ELASTIC_VM_COUNT} = "true" ] && check_max_map_count
+            [ ${WITH_RCLONE} = "true" ] && install_rclone_plugin
             printf $COLOR_Y'Starting Ocean V4...\n\n'$COLOR_RESET
             [ ${DEPLOY_CONTRACTS} = "true" ] && clean_local_contracts
             [ ${FORCEPULL} = "true" ] && eval docker-compose "$DOCKER_COMPOSE_EXTRA_OPTS" --project-name=$PROJECT_NAME "$COMPOSE_FILES" pull

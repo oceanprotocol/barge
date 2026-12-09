@@ -126,6 +126,7 @@ export NODE_VERSION=2.3.0
 | `--with-typesense`         | Start up Ocean with Typesense                                                                   |
 | `--no-ipfs`                | Start up Ocean without the `ipfs` Building Block                                                |
 | `--with-dashboard`         | Start up Ocean with the `dashboard` Building Block.                                             |
+| `--with-rclone`            | Install the rclone Docker volume plugin (alias `rclone`) so S3-backed volumes can be mounted.   |
 | `--force-pull`             | Force pulling the latest revision of the used Docker images.                                    |
 
 
